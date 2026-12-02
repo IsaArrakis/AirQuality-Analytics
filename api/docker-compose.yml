@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    container_name: airquality-api
+    restart: unless-stopped
+    environment:
+      MONGO_URI: mongodb://airquality-mongodb:27017/
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks:
+      - mybridge
+networks:
+  mybridge:
+    external: true

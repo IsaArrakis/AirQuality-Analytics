@@ -1,0 +1,32 @@
+services:
+  airflow:
+    build: .
+    container_name: airquality-airflow
+    command: standalone
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+
+    group_add:
+      - "${DOCKER_GID}"
+
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - airflow_data:/opt/airflow
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    networks:
+      - mybridge
+
+volumes:
+  airflow_data:
+
+networks:
+  mybridge:
+    external: true

@@ -1,0 +1,64 @@
+
+# Credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+standalone_admin_password.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Arquivos temporarios
+*.bak
+*.log
+*.pid
+
+# Banco de dados local
+*.sqlite
+*.sqlite3
+*.db
+
+# IDE
+.vscode/
+.idea/
+
+# Dependencias e cache
+.cache/
+.ivy2/
+
+# Credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+standalone_admin_password.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Arquivos temporarios
+*.bak
+*.log
+*.pid
+
+# Banco de dados local
+*.sqlite
+*.sqlite3
+*.db
+
+# IDE
+.vscode/
+.idea/
+
+# Dependencias e cache
+.cache/
+.ivy2/

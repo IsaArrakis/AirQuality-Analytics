@@ -1,0 +1,18 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: airquality-mongodb
+    restart: unless-stopped
+
+    volumes:
+      - mongo_data:/data/db
+
+    networks:
+      - mybridge
+
+volumes:
+  mongo_data:
+
+networks:
+  mybridge:
+    external: true

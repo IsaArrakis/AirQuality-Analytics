@@ -1,0 +1,18 @@
+services:
+  streamlit:
+    build: .
+    container_name: airquality-streamlit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      MONGO_URI: mongodb://airquality-mongodb:27017/
+      AIRFLOW_URL: http://airquality-airflow:8080
+    env_file:
+      - path: .env.monitor
+        required: false
+    networks:
+      - mybridge
+networks:
+  mybridge:
+    external: true
