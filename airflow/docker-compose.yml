@@ -10,8 +10,8 @@ services:
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__EXECUTOR: SequentialExecutor
-      MINIO_ACCESS_KEY: minioadmin
-      MINIO_SECRET_KEY: minioadmin
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Informe a credencial do MinIO}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Informe a credencial do MinIO}
 
     group_add:
       - "${DOCKER_GID}"

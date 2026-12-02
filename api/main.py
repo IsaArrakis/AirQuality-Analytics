@@ -7,9 +7,12 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from pymongo import MongoClient, ASCENDING
 from pymongo.errors import PyMongoError
+from consultas_delta import router, registrar_erros
 
 app = FastAPI(title="AirQuality Analytics API", version="1.0.0",
               description="Consulta de dados ambientais históricos. Alertas estatísticos, não regulatórios.")
+app.include_router(router)
+registrar_erros(app)
 client = MongoClient(os.getenv("MONGO_URI", "mongodb://airquality-mongodb:27017/"),
                      serverSelectionTimeoutMS=3000, socketTimeoutMS=5000)
 db = client["airquality"]

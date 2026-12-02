@@ -6,6 +6,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import requests
 import streamlit as st
+import pagina_lakehouse
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 from analytics import (POLLUTANTS, FULL_NAMES, LABELS, COLORS, fmt, filter_dates, daily_grid,
@@ -64,10 +65,14 @@ def latest_run():
 with st.sidebar:
     st.markdown('### AirQuality')
     st.caption('ANALYTICS / BIG DATA')
-    page=st.radio('Navegação',['Visão geral','Análise ambiental','Central de alertas','Qualidade dos dados','Monitoramento'],label_visibility='collapsed')
+    page=st.radio('Navegação',['Visão geral','Análise ambiental','Central de alertas','Qualidade dos dados','Monitoramento','Lakehouse'],label_visibility='collapsed')
     st.divider()
     if st.button('↻ Atualizar dados',use_container_width=True):
-        load.clear(); health.clear(); latest_run.clear(); st.rerun()
+        load.clear(); health.clear(); latest_run.clear(); pagina_lakehouse.consultar.clear(); st.rerun()
+
+if page == 'Lakehouse':
+    pagina_lakehouse.mostrar()
+    st.stop()
 
 try:
     client().admin.command('ping')
@@ -252,7 +257,8 @@ else:
     if run:
         st.metric('Estado da execução',str(run.get('state','Não informado'))); st.caption('ID: '+run['dag_run_id'])
         lookup={t['task_id']:t for t in tasks}
-        for name in ['criar_topico','ingerir_dados','processar_dados','validar_saida','carregar_mongodb']:
+        ordem = ['criar_topico','ingerir_dados','processar_dados','processar_lakehouse','validar_saida','carregar_mongodb']
+        for name in sorted(lookup, key=lambda n: ordem.index(n) if n in ordem else len(ordem)):
             task=lookup.get(name,{}); state=task.get('state') or 'Sem estado'; l,r=st.columns([3,2]); l.write(name); r.write(state)
         st.caption('Horários UTC • início: '+str(run.get('start_date'))+' • fim: '+str(run.get('end_date')))
     st.link_button('Abrir Airflow','http://localhost:8080')

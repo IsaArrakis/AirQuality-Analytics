@@ -1,0 +1,8 @@
+**
+!api/
+!api/*.py
+!lakehouse/
+!lakehouse/*.py
+!lakehouse/requirements.txt
+!mongodb/
+!mongodb/carregar_delta.py

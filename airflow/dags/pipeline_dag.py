@@ -75,73 +75,6 @@ print("Topico Kafka disponivel.")
         **config
     )
 
-    processar_dados = DockerOperator(
-        task_id="processar_dados",
-        image="airquality-spark:latest",
-        environment={"KAFKA_TOPIC": TOPICO},
-        private_environment={
-            "AWS_ACCESS_KEY_ID": MINIO_USER,
-            "AWS_SECRET_ACCESS_KEY": MINIO_PASSWORD
-        },
-        mounts=[
-            Mount(
-                source="airquality-spark-ivy",
-                target="/root/.ivy2",
-                type="volume"
-            )
-        ],
-        **config
-    )
-
-    validar_saida = DockerOperator(
-        task_id="validar_saida",
-        image="airquality-producer:latest",
-        private_environment={
-            "MINIO_ACCESS_KEY": MINIO_USER,
-            "MINIO_SECRET_KEY": MINIO_PASSWORD
-        },
-        command=["python", "-c", """
-import os
-from minio import Minio
-
-client = Minio(
-    "minio:9000",
-    access_key=os.environ["MINIO_ACCESS_KEY"],
-    secret_key=os.environ["MINIO_SECRET_KEY"],
-    secure=False
-)
-
-arquivos = [
-    obj.object_name
-    for obj in client.list_objects(
-        "air-quality",
-        prefix="processed/",
-        recursive=True
-    )
-]
-
-assert any(a.endswith(".parquet") for a in arquivos)
-assert "processed/_SUCCESS" in arquivos
-
-print("VALIDACAO CONCLUIDA COM SUCESSO!")
-
-for arquivo in arquivos:
-    print(arquivo)
-"""],
-        **config
-    )
-
-    
-    carregar_mongodb = DockerOperator(
-        task_id="carregar_mongodb",
-        image="airquality-mongo-loader:latest",
-        private_environment={
-            "MINIO_ACCESS_KEY": MINIO_USER,
-            "MINIO_SECRET_KEY": MINIO_PASSWORD
-        },
-        **config
-    )
-
     processar_lakehouse = DockerOperator(
         task_id="processar_lakehouse",
         image="airquality-lakehouse:latest",
@@ -160,5 +93,21 @@ for arquivo in arquivos:
         **config
     )
 
-    criar_topico >> ingerir_dados >> processar_dados >> processar_lakehouse >> validar_saida >> carregar_mongodb
+    def tarefa_delta(task_id, acao):
+        return DockerOperator(
+            task_id=task_id,
+            image="airquality-mongo-delta:latest",
+            environment={"KAFKA_TOPIC": TOPICO},
+            private_environment={
+                "MINIO_ACCESS_KEY": MINIO_USER,
+                "MINIO_SECRET_KEY": MINIO_PASSWORD,
+                "MONGO_URI": os.getenv("MONGO_URI", "mongodb://airquality-mongodb:27017/"),
+            },
+            command=[acao],
+            **config
+        )
 
+    validar_saida = tarefa_delta("validar_saida", "validar")
+    carregar_mongodb = tarefa_delta("carregar_mongodb", "publicar")
+
+    criar_topico >> ingerir_dados >> processar_lakehouse >> validar_saida >> carregar_mongodb

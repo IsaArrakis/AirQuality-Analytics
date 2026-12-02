@@ -4,20 +4,23 @@ import json
 import io
 import os
 
+from urllib.parse import urlsplit
+
 from minio import Minio
 from kafka import KafkaProducer
 
 # Conexao com o MinIO
+endpoint = urlsplit(os.getenv("MINIO_ENDPOINT", "http://minio:9000"))
 minio_client = Minio(
-    "minio:9000",
+    endpoint.netloc,
     access_key=os.environ["MINIO_ACCESS_KEY"],
     secret_key=os.environ["MINIO_SECRET_KEY"],
-    secure=False
+    secure=endpoint.scheme == "https"
 )
 
 # Conexao com o Kafka
 producer = KafkaProducer(
-    bootstrap_servers=["kafka1:9092", "kafka2:9093"],
+    bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka1:9092,kafka2:9093").split(","),
     value_serializer=lambda x: json.dumps(x).encode("utf-8"),
     acks="all"
 )

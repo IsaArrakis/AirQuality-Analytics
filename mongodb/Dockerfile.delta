@@ -1,0 +1,7 @@
+FROM python:3.11-slim
+WORKDIR /app
+COPY lakehouse/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt pymongo==4.10.1 minio==7.2.15
+COPY lakehouse/ lakehouse/
+COPY mongodb/carregar_delta.py .
+ENTRYPOINT ["python", "-u", "carregar_delta.py"]

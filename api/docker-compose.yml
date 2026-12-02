@@ -1,9 +1,13 @@
 services:
   api:
-    build: .
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
     container_name: airquality-api
     restart: unless-stopped
     environment:
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Informe a chave de acesso do MinIO}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Informe a chave secreta do MinIO}
       MONGO_URI: mongodb://airquality-mongodb:27017/
     ports:
       - "127.0.0.1:8000:8000"

@@ -1,16 +1,24 @@
+import json
 import os
+import re
+from uuid import uuid4
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import MapType, StringType
 
 TOPICO = os.environ["KAFKA_TOPIC"]
 BASE = "s3a://air-quality/lakehouse"
+if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]{0,248}", TOPICO):
+    raise ValueError("Nome de tópico inválido.")
+ENDPOINT = os.getenv("MINIO_ENDPOINT", "http://minio:9000")
+TENTATIVA = uuid4().hex
+versoes = {}
 
 spark = (
     SparkSession.builder
     .appName("AirQuality-Lakehouse")
-    .config("spark.hadoop.fs.s3a.endpoint", "http://minio:9000")
+    .config("spark.hadoop.fs.s3a.endpoint", ENDPOINT)
     .config("spark.hadoop.fs.s3a.path.style.access", "true")
-    .config("spark.hadoop.fs.s3a.connection.ssl.enabled", "false")
+    .config("spark.hadoop.fs.s3a.connection.ssl.enabled", str(ENDPOINT.startswith("https://")).lower())
     .config(
         "spark.hadoop.fs.s3a.aws.credentials.provider",
         "com.amazonaws.auth.EnvironmentVariableCredentialsProvider"
@@ -23,6 +31,7 @@ spark = (
         "spark.sql.catalog.spark_catalog",
         "org.apache.spark.sql.delta.catalog.DeltaCatalog"
     )
+    .config("spark.databricks.delta.properties.defaults.enableExpiredLogCleanup", "false")
     .config("spark.sql.shuffle.partitions", "4")
     .config("spark.databricks.delta.snapshotPartitions", "2")
     .config("spark.sql.ansi.enabled", "false")
@@ -36,20 +45,25 @@ spark.sparkContext.setLogLevel("WARN")
 def salvar(nome, df, esperado=None):
     caminho = f"{BASE}/{nome}"
 
-    df.coalesce(1).write.format("delta").mode("overwrite").save(caminho)
+    # A tabela pode anteceder a configuração de retenção deste job.
+    if spark._jvm.io.delta.tables.DeltaTable.isDeltaTable(spark._jsparkSession, caminho):
+        propriedades = spark.sql(f"DESCRIBE DETAIL delta.`{caminho}`").first().properties
+        if propriedades.get("delta.enableExpiredLogCleanup") != "false":
+            spark.sql(f"ALTER TABLE delta.`{caminho}` SET TBLPROPERTIES "
+                      "('delta.enableExpiredLogCleanup' = 'false')")
 
-    resultado = spark.read.format("delta").load(caminho)
+    (df.coalesce(1).write.format("delta").mode("overwrite")
+     .option("userMetadata", TENTATIVA).save(caminho))
+    commit = (spark.sql(f"DESCRIBE HISTORY delta.`{caminho}`")
+              .where(F.col("userMetadata") == TENTATIVA).select("version").first())
+    if commit is None:
+        raise RuntimeError(f"Commit da tentativa não encontrado: {nome}")
+    versao = commit.version
+    resultado = spark.read.format("delta").option("versionAsOf", versao).load(caminho)
     total = resultado.count()
-
     if esperado is not None and total != esperado:
-        raise RuntimeError(
-            f"{nome}: esperado {esperado}, encontrado {total}"
-        )
-
-    versao = spark.sql(
-        f"DESCRIBE HISTORY delta.`{caminho}`"
-    ).agg(F.max("version")).first()[0]
-
+        raise RuntimeError(f"{nome}: esperado {esperado}, encontrado {total}")
+    versoes[nome] = {"versao": versao, "registros": total}
     print(
         f"{nome}: {total} registros | versao {versao}",
         flush=True
@@ -60,11 +74,18 @@ def salvar(nome, df, esperado=None):
 
 def executar():
 
+    jvm = spark._jvm
+    marcador = jvm.org.apache.hadoop.fs.Path(f"{BASE}/_execucoes/{TOPICO}.json")
+    fs = marcador.getFileSystem(spark.sparkContext._jsc.hadoopConfiguration())
+    if fs.exists(marcador):
+        print("Esta execução já possui um manifesto completo.", flush=True)
+        return
+
     # CAMADA BRONZE
 
     raw = (
         spark.read.format("kafka")
-        .option("kafka.bootstrap.servers", "kafka1:9092,kafka2:9093")
+        .option("kafka.bootstrap.servers", os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka1:9092,kafka2:9093"))
         .option("subscribe", TOPICO)
         .option("startingOffsets", "earliest")
         .option("endingOffsets", "latest")
@@ -257,6 +278,12 @@ def executar():
 
     alertas.unpersist()
     silver.unpersist()
+
+    manifesto = {"execucao": TOPICO, "tentativa": TENTATIVA, "tabelas": versoes}
+    # No S3A, o objeto só fica visível ao concluir o upload no close.
+    stream = fs.create(marcador, False)
+    stream.write(bytearray(json.dumps(manifesto).encode("utf-8")))
+    stream.close()
 
     print("=" * 60)
     print(f"KAFKA: {TOPICO}")
