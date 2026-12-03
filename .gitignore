@@ -1,64 +1,32 @@
-
-# Credenciais
+# Configuração privada
 .env
 .env.*
 !.env.example
+!.env.monitor.example
 *.pem
 *.key
 standalone_admin_password.txt
 
-# Python
+# Python e ferramentas
 __pycache__/
 *.pyc
 .venv/
 venv/
-
-# Arquivos temporarios
-*.bak
-*.log
-*.pid
-
-# Banco de dados local
-*.sqlite
-*.sqlite3
-*.db
-
-# IDE
+.cache/
+.ivy2/
 .vscode/
 .idea/
 
-# Dependencias e cache
-.cache/
-.ivy2/
-
-# Credenciais
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-standalone_admin_password.txt
-
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# Arquivos temporarios
+# Dados locais, estado e cópias de segurança
 *.bak
 *.log
 *.pid
-
-# Banco de dados local
-*.sqlite
-*.sqlite3
+*.sqlite*
 *.db
-
-# IDE
-.vscode/
-.idea/
-
-# Dependencias e cache
-.cache/
-.ivy2/
+*.archive.gz
+*.tar
+*.zip
+backups/
+minio-data/
+minio-backup/
+airquality.csv

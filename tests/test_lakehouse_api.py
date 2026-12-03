@@ -5,6 +5,7 @@ import json
 import os
 import unittest
 from collections import Counter
+from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import urlopen
@@ -34,6 +35,44 @@ class LakehouseAPI(unittest.TestCase):
         schema = consultar("/openapi.json")["paths"]
         self.assertIn("/lakehouse/tabelas/{tabela}/comparar", schema)
         self.assertIn(b"Swagger UI", obter("/docs"))
+
+    def test_conteudo_gold_e_chaves_unicas(self):
+        def ler_tudo(url):
+            pagina = consultar(url, limite=1000)
+            itens = list(pagina["dados"])
+            for offset in range(1000, pagina["total"], 1000):
+                itens.extend(consultar(url, limite=1000, offset=offset)["dados"])
+            self.assertEqual(len(itens), pagina["total"])
+            return itens
+
+        def normalizar(documentos, nome):
+            linhas = []
+            for original in documentos:
+                linha = original.copy()
+                if nome == "indicadores":
+                    # O BSON representa a data diária à meia-noite.
+                    linha["dia"] = datetime.fromisoformat(linha["dia"]).isoformat()
+                elif nome == "alertas":
+                    instante = datetime.fromisoformat(linha["timestamp"])
+                    if instante.tzinfo is None:
+                        instante = instante.replace(tzinfo=timezone.utc)
+                    linha["timestamp"] = instante.astimezone(timezone.utc).isoformat()
+                linhas.append(json.dumps(linha, sort_keys=True, allow_nan=False))
+            return Counter(linhas)
+
+        catalogo = {r["tabela"]: r["versao"] for r in consultar("/lakehouse/tabelas")}
+        for nome in ("indicadores", "qualidade", "alertas"):
+            with self.subTest(tabela=nome):
+                delta = ler_tudo(f"/lakehouse/tabelas/{nome}/versoes/{catalogo[nome]}")
+                mongo = [consultar("/qualidade")] if nome == "qualidade" else ler_tudo("/" + nome)
+                self.assertTrue(normalizar(delta, nome) == normalizar(mongo, nome),
+                                f"Valores ou campos divergentes em {nome}.")
+                if nome == "indicadores":
+                    self.assertEqual(len({r["dia"] for r in mongo}), len(mongo))
+                elif nome == "alertas":
+                    self.assertEqual(len({(r["poluente"], r["timestamp"]) for r in mongo}), len(mongo))
+                else:
+                    self.assertEqual(len(delta), 1)
 
     def test_time_travel_e_comparacao(self):
         prefixo = "/lakehouse/tabelas/alertas"

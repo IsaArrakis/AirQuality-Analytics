@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 590" role="img" aria-labelledby="title desc">
+<title id="title">Arquitetura do AirQuality Analytics</title>
+<desc id="desc">O Airflow coordena a ingestão do CSV do MinIO no Kafka, o processamento Spark nas camadas Delta e a publicação no MongoDB. O Streamlit consulta MongoDB, FastAPI e Airflow.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#7d8987"/></marker></defs>
+<rect width="1100" height="590" rx="16" fill="#111614"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="32" y="45" font-size="30" font-weight="700" fill="#e7f0ec">AirQuality Analytics</text>
+<text x="32" y="74" font-size="17" font-weight="400" fill="#b8c9c2">Airflow coordena a DAG airquality_pipeline na rede Docker mybridge.</text>
+<text x="32" y="117" font-size="14" font-weight="700" fill="#65dca8">INGESTÃO E PROCESSAMENTO</text>
+<rect x="32" y="132" width="216" height="72" rx="8" stroke="#2b3632" fill="#1c2421"/>
+<text x="46" y="160" font-size="19" font-weight="700" fill="#e7f0ec">MinIO</text>
+<text x="46" y="185" font-size="13" font-weight="400" fill="#bdccc6">air-quality/airquality.csv</text>
+<rect x="305" y="132" width="216" height="72" rx="8" stroke="#2b3632" fill="#1c2421"/>
+<text x="319" y="160" font-size="19" font-weight="700" fill="#e7f0ec">Producer Python</text>
+<text x="319" y="185" font-size="13" font-weight="400" fill="#bdccc6">Lê o CSV histórico</text>
+<rect x="578" y="132" width="216" height="72" rx="8" stroke="#2b3632" fill="#1c2421"/>
+<text x="592" y="160" font-size="19" font-weight="700" fill="#e7f0ec">Kafka</text>
+<text x="592" y="185" font-size="13" font-weight="400" fill="#bdccc6">Dois brokers · ZooKeeper</text>
+<rect x="851" y="132" width="216" height="72" rx="8" stroke="#2b3632" fill="#1c2421"/>
+<text x="865" y="160" font-size="19" font-weight="700" fill="#e7f0ec">PySpark</text>
+<text x="865" y="185" font-size="13" font-weight="400" fill="#bdccc6">Spark 3.5.3 · Java 17</text>
+<path d="M248 168 h55" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M521 168 h55" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M794 168 h55" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M960 204 v21 H199 v42" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="32" y="255" font-size="14" font-weight="700" fill="#65dca8">DELTA LAKE NO MINIO</text>
+<rect x="32" y="270" width="312" height="72" rx="8" stroke="#a97554" fill="#1c2421"/>
+<text x="46" y="298" font-size="19" font-weight="700" fill="#e7f0ec">Bronze</text>
+<text x="46" y="323" font-size="13" font-weight="400" fill="#bdccc6">Mensagens e offsets</text>
+<rect x="395" y="270" width="312" height="72" rx="8" stroke="#87959c" fill="#1c2421"/>
+<text x="409" y="298" font-size="19" font-weight="700" fill="#e7f0ec">Silver</text>
+<text x="409" y="323" font-size="13" font-weight="400" fill="#bdccc6">Medições tratadas e horários</text>
+<rect x="755" y="270" width="312" height="72" rx="8" stroke="#ba9c5a" fill="#1c2421"/>
+<text x="769" y="298" font-size="19" font-weight="700" fill="#e7f0ec">Gold</text>
+<text x="769" y="323" font-size="13" font-weight="400" fill="#bdccc6">Indicadores, qualidade e alertas</text>
+<path d="M344 306 h49" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M707 306 h46" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M910 342 v29 H236 v62" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M550 342 v91" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="32" y="399" font-size="14" font-weight="700" fill="#65dca8">PUBLICAÇÃO E CONSULTAS</text>
+<rect x="32" y="435" width="312" height="72" rx="8" stroke="#2b3632" fill="#1c2421"/>
+<text x="46" y="463" font-size="19" font-weight="700" fill="#e7f0ec">MongoDB 7</text>
+<text x="46" y="488" font-size="13" font-weight="400" fill="#bdccc6">Gold validada por manifesto</text>
+<rect x="395" y="435" width="312" height="72" rx="8" stroke="#2b3632" fill="#1c2421"/>
+<text x="409" y="463" font-size="19" font-weight="700" fill="#e7f0ec">FastAPI / Swagger</text>
+<text x="409" y="488" font-size="13" font-weight="400" fill="#bdccc6">Dados ambientais e Time Travel</text>
+<rect x="755" y="435" width="312" height="72" rx="8" stroke="#2b3632" fill="#1c2421"/>
+<text x="769" y="463" font-size="19" font-weight="700" fill="#e7f0ec">Streamlit / Plotly</text>
+<text x="769" y="488" font-size="13" font-weight="400" fill="#bdccc6">Análise, Lakehouse e monitoramento</text>
+<path d="M344 471 h49" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M707 471 h46" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M190 507 v27 H906 v-25" fill="none" stroke="#7d8987" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="32" y="570" font-size="14" font-weight="400" fill="#bdccc6">A FastAPI lê as cinco tabelas Delta pelo log. O painel também consulta a API do Airflow para mostrar o estado da DAG.</text>
+</g></svg>
