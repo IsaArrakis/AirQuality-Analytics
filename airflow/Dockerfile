@@ -6,3 +6,9 @@ RUN pip install --no-cache-dir \
     docker==7.1.0
 
 COPY iniciar.py saude.py /opt/airquality/
+
+# O builder clássico preserva as permissões dos arquivos do checkout.
+USER root
+RUN chmod 0755 /opt/airquality && \
+    chmod 0644 /opt/airquality/iniciar.py /opt/airquality/saude.py
+USER airflow
