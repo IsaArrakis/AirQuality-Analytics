@@ -80,6 +80,16 @@ Na base completa, os 1.400 alertas se dividem em 343 de CO, 352 de NO₂, 354 de
 
 Para demonstrar, abra **Lakehouse → alertas**, selecione a origem e o destino e observe a diferença por poluente. Em **Registros históricos**, selecione uma versão, filtre e baixe o CSV. A leitura usa o log Delta para selecionar os arquivos ativos naquela versão. [Detalhes da publicação e recuperação](LAKEHOUSE.md)
 
+### Reprodutibilidade do histórico de versões
+
+As versões históricas apresentadas nas evidências foram geradas durante o desenvolvimento e os testes do projeto. Elas permanecem armazenadas no MinIO do ambiente original.
+
+Em uma nova instalação, o Lakehouse iniciará seu próprio histórico de versões, utilizando o dataset original disponibilizado neste repositório e o código de processamento já corrigido.
+
+Por esse motivo, a primeira execução poderá apresentar 1.400 alertas na versão 0. Novas execuções do pipeline gerarão novas versões, que poderão ser consultadas e comparadas pela interface. Caso os dados e as regras de processamento permaneçam iguais, as quantidades de registros também poderão permanecer iguais.
+
+Essa diferença é esperada e não representa uma falha no Time Travel. As evidências incluídas no projeto demonstram o histórico real produzido durante seu desenvolvimento.
+
 ## Endpoints da API
 
 Todas as rotas abaixo utilizam GET. Em `{tabela}`, a API aceita `registros`, `medicoes`, `indicadores`, `qualidade` e `alertas`. Datas de filtro seguem `AAAA-MM-DD`.
