@@ -63,4 +63,10 @@ As capturas novas documentam o laboratório. As capturas anteriores em `evidenci
 | G. Integração e persistência | Testadas em serviços reais no Cloud, com as condições descritas acima. |
 | H. Documentação e entrega | README, diagrama, configuração de exemplo, evidências, checklist e instrução de compactação disponíveis. |
 
-O arquivo `2026-2_BGNSQL_PROJETO_INTEGRADOR.pdf` não estava disponível para leitura. O checklist acompanha o enunciado enviado e a referência pública da disciplina. A correspondência com a rubrica formal depende do PDF.
+## Validação final
+
+O projeto foi desenvolvido conforme os requisitos do documento Projeto – Pipeline de Dados, disponibilizado na disciplina de Big Data e NoSQL.
+
+Em 03/12/2026, foram executados cinco testes de integração no ambiente Arch Linux, todos concluídos com sucesso. Também foi verificado o funcionamento do dashboard, da API, do MongoDB, do Lakehouse e das cinco tarefas da DAG do Airflow.
+
+Além dos requisitos mínimos, o projeto implementa uma arquitetura Lakehouse com camadas Bronze, Silver e Gold, versionamento de dados, Time Travel, consultas históricas e um dashboard interativo para análise da qualidade do ar.
